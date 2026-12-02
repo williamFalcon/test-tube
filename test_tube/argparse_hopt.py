@@ -195,7 +195,10 @@ class HyperOptArgumentParser(ArgumentParser):
         all_values = set()
         for k, v in args.__dict__.items():
             all_values.add(k)
-            all_values.add(v)
+            try:
+                all_values.add(v)
+            except TypeError:
+                pass
 
         for arg, v in parsed.items():
             v_parsed = self.__parse_primitive_arg_val(v)
