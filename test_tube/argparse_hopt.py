@@ -518,5 +518,44 @@ class OptArg(object):
 
                 log_low, log_high = math.log(low, log_base), math.log(high, log_base)
 
-                self.opt_values = log_base ** np.random.uniform(log_low, log_high, nb_samples)
+                if arg_type is int:
+                    self.opt_values = self._sample_log_int(
+                        low, high, log_low, log_high, log_base, nb_samples
+                    )
+                else:
+                    self.opt_values = log_base ** np.random.uniform(log_low, log_high, nb_samples)
+
+    @staticmethod
+    def _sample_log_int(low, high, log_low, log_high, log_base, nb_samples):
+        low_int, high_int = int(low), int(high)
+        if low_int == high_int:
+            return [
+                int(_)
+                for _ in np.random.choice(
+                    np.array([low_int]), nb_samples, replace=False
+                )
+            ]
+        if nb_samples > high_int - low_int:
+            raise ValueError(
+                'Cannot take a larger sample than population when replace=False'
+            )
+        if high_int - low_int <= 1_000_000:
+            candidates = np.arange(low_int, high_int)
+            weights = np.log1p(1.0 / candidates)
+            probs = weights / weights.sum()
+            return [
+                int(_)
+                for _ in np.random.choice(
+                    candidates, nb_samples, replace=False, p=probs
+                )
+            ]
+        samples = []
+        seen = set()
+        upper = high_int - 1
+        while len(samples) < nb_samples:
+            val = min(int(log_base ** np.random.uniform(log_low, log_high)), upper)
+            if val not in seen:
+                seen.add(val)
+                samples.append(val)
+        return samples
 
