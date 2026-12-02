@@ -263,7 +263,7 @@ class HyperOptArgumentParser(ArgumentParser):
             json_args = json.load(json_data)
             return json_args
 
-    def opt_trials(self, num):
+    def opt_trials(self, num=None):
         self.trials = strategies.generate_trials(
             strategy=self.strategy,
             flat_params=self.__flatten_params(self.opt_args),
@@ -274,7 +274,7 @@ class HyperOptArgumentParser(ArgumentParser):
             ns = self.__namespace_from_trial(trial)
             yield ns
 
-    def generate_trials(self, nb_trials):
+    def generate_trials(self, nb_trials=None):
         trials = strategies.generate_trials(
             strategy=self.strategy,
             flat_params=self.__flatten_params(self.opt_args),
@@ -366,7 +366,7 @@ class HyperOptArgumentParser(ArgumentParser):
     def optimize_parallel_cpu(
             self,
             train_function,
-            nb_trials,
+            nb_trials=None,
             nb_workers=4,
     ):
         """
@@ -395,7 +395,7 @@ class HyperOptArgumentParser(ArgumentParser):
     def optimize_parallel(
             self,
             train_function,
-            nb_trials,
+            nb_trials=None,
             nb_parallel=4,
     ):
         self.trials = strategies.generate_trials(
